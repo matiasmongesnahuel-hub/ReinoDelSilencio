@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090e18">
+  <meta name="description" content="El Reino del Silencio — una aventura metroidvania oscura.">
+  <title>El Reino del Silencio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="El Reino del Silencio">✦ <span>EL REINO DEL SILENCIO</span></a>
+      <div class="top-actions"><span class="chapter">CAPÍTULO I · EL BOSQUE OLVIDADO</span><button id="soundBtn" class="icon-btn" aria-label="Activar o silenciar sonido">♫</button></div>
+    </header>
+    <section class="game-frame" aria-label="Juego">
+      <canvas id="game" width="960" height="540" aria-label="El Reino del Silencio, juego de plataformas"></canvas>
+      <div class="hud">
+        <div class="health-wrap"><span class="hud-label">ESENCIA</span><div id="health" class="hearts">♥ ♥ ♥</div></div>
+        <div class="relic"><span>✧</span><span id="relicCount">0</span></div>
+      </div>
+      <div id="intro" class="overlay">
+        <div class="intro-card">
+          <div class="eyebrow">UNA AVENTURA EN LAS PROFUNDIDADES</div>
+          <h1>El Reino del<br><em>Silencio</em></h1>
+          <p>Despertaste en un reino que el mundo olvidó.<br>Escucha lo que la oscuridad intenta ocultar.</p>
+          <button id="startBtn" class="primary-btn">DESPERTAR <span>→</span></button>
+          <div class="hint">WASD / FLECHAS PARA MOVER · ESPACIO PARA SALTAR</div>
+        </div>
+      </div>
+      <div id="pause" class="pause-layer hidden"><div><h2>PAUSA</h2><button id="resumeBtn" class="primary-btn">CONTINUAR →</button></div></div>
+      <div id="mobileControls" class="mobile-controls">
+        <div class="move-pad"><button data-key="left">◀</button><button data-key="right">▶</button></div>
+        <div class="action-pad"><button data-key="attack" class="attack">✦</button><button data-key="jump" class="jump">↑</button><button data-key="dash" class="dash">»</button></div>
+      </div>
+    </section>
+    <footer class="footer"><span>UN REINO PERDIDO BAJO TUS PIES</span><span>VERSIÓN 0.1 · PROTOTIPO JUGABLE</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

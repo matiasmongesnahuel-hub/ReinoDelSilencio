@@ -35,13 +35,63 @@ ctx.fillStyle='#203442';for(let i=0;i<11;i++){let x=i*105-30;ctx.fillRect(x,230+
 motes.forEach((m,i)=>{ctx.globalAlpha=m.a*(.65+.35*Math.sin(frame*.025+i));ctx.fillStyle='#c6d9d6';ctx.beginPath();ctx.arc(m.x,((m.y-frame*.22)%420+420)%420,m.r,0,Math.PI*2);ctx.fill()});ctx.globalAlpha=1;
 }
 function drawPlatform(p){ctx.fillStyle='#17252b';ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#52615b';ctx.fillRect(p.x,p.y,p.w,3);ctx.fillStyle='#30443f';for(let x=p.x+12;x<p.x+p.w;x+=29)ctx.fillRect(x,p.y+7,2,5)}
-function drawHero(){const x=player.x,y=player.y;ctx.save();if(player.invuln>0&&Math.floor(frame/5)%2)ctx.globalAlpha=.4;
-ctx.translate(x+player.w/2,y+player.h/2);if(player.face<0)ctx.scale(-1,1);
-ctx.fillStyle='#080d16';ctx.beginPath();ctx.moveTo(-12,-1);ctx.lineTo(-21,25);ctx.lineTo(-7,20);ctx.lineTo(3,25);ctx.lineTo(12,-1);ctx.fill();
-ctx.fillStyle='#d9dedc';ctx.beginPath();ctx.moveTo(-12,-19);ctx.quadraticCurveTo(-16,-33,-4,-27);ctx.quadraticCurveTo(12,-32,13,-15);ctx.lineTo(9,-5);ctx.lineTo(-10,-5);ctx.closePath();ctx.fill();
-ctx.fillStyle='#6ed8ef';ctx.shadowColor='#65dfff';ctx.shadowBlur=12;ctx.fillRect(-8,-17,5,3);ctx.fillRect(4,-17,5,3);ctx.shadowBlur=0;
-ctx.strokeStyle='#cbd4d3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(12,1);ctx.lineTo(30,-22);ctx.stroke();ctx.strokeStyle='#a98f63';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(9,2);ctx.lineTo(14,-4);ctx.stroke();
-if(player.attack>0){ctx.strokeStyle='#d8f3f3';ctx.lineWidth=3;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(12,0,39,-.95,.75);ctx.stroke()}ctx.restore()}
+function drawHero(){
+ const x=player.x,y=player.y,run=Math.abs(player.vx)>.65&&player.onGround&&player.attack<=0&&player.dash<=0;
+ const airborne=!player.onGround,attacking=player.attack>0,dashing=player.dash>0;
+ const cycle=frame*.24,step=Math.sin(cycle),bob=run?Math.abs(step)*2.5:(!airborne&&!attacking?Math.sin(frame*.075)*.7:0);
+ const attackProgress=attacking?1-player.attack/17:0;
+ ctx.save();
+ if(player.invuln>0&&Math.floor(frame/5)%2)ctx.globalAlpha=.4;
+ ctx.translate(x+player.w/2,y+player.h/2+bob);
+ if(player.face<0)ctx.scale(-1,1);
+ // Capa: ondea al correr y se eleva durante el salto.
+ const capeWave=Math.sin(frame*.22)* (run?3:1.5);
+ ctx.fillStyle='#080d16';ctx.beginPath();
+ ctx.moveTo(-10,-5);ctx.quadraticCurveTo(-19,3+capeWave,-18+(run?step*3:0),17);
+ ctx.lineTo(-23+(run?step*5:0),27+(airborne?-5:0));
+ ctx.quadraticCurveTo(-10,19+capeWave,1,25+(airborne?-7:0));
+ ctx.lineTo(11,-5);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#263744';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-10,3);ctx.quadraticCurveTo(-15,13+capeWave,-17,21);ctx.stroke();
+ // Piernas articuladas con zancada alternada.
+ ctx.lineCap='round';
+ const legSwing=run?step*7:(airborne?-3:0);
+ ctx.strokeStyle='#111923';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(-5,13);ctx.lineTo(-7+legSwing,22);ctx.lineTo(-9+legSwing,25);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(5,13);ctx.lineTo(7-legSwing,22);ctx.lineTo(9-legSwing,25);ctx.stroke();
+ ctx.fillStyle='#283743';ctx.fillRect(-12+legSwing,23,7,3);ctx.fillRect(5-legSwing,23,7,3);
+ // Cuerpo y máscara.
+ ctx.fillStyle='#17232d';ctx.beginPath();ctx.ellipse(0,5,10,13,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9dedc';ctx.beginPath();
+ ctx.moveTo(-12,-19);ctx.quadraticCurveTo(-16,-33,-4,-27);
+ ctx.quadraticCurveTo(12,-32,13,-15);ctx.lineTo(9,-5);ctx.lineTo(-10,-5);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#aab8b8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-10,-17);ctx.quadraticCurveTo(0,-23,11,-17);ctx.stroke();
+ ctx.fillStyle='#6ed8ef';ctx.shadowColor='#65dfff';ctx.shadowBlur=12;
+ ctx.fillRect(-8,-17,5,3);ctx.fillRect(4,-17,5,3);ctx.shadowBlur=0;
+ // Brazo y espada: el ángulo cambia durante el ataque.
+ let swordAngle=-.9;
+ if(attacking)swordAngle=-1.25+attackProgress*2.15;
+ else if(airborne)swordAngle=-.55;
+ else if(run)swordAngle=-.78+step*.12;
+ if(dashing)swordAngle=-.35;
+ ctx.save();ctx.rotate(swordAngle);
+ ctx.strokeStyle='#a98f63';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(7,1);ctx.lineTo(15,-5);ctx.stroke();
+ ctx.strokeStyle='#cbd4d3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(14,-5);ctx.lineTo(35,-5);ctx.stroke();
+ ctx.strokeStyle='#f0ffff';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(17,-6);ctx.lineTo(33,-6);ctx.stroke();
+ ctx.restore();
+ // Estela del corte que aparece y se desvanece durante el golpe.
+ if(attacking){
+   const fade=Math.sin(Math.min(1,attackProgress)*Math.PI);
+   ctx.save();ctx.globalAlpha=.25+.65*fade;ctx.strokeStyle='#b9f4ff';
+   ctx.shadowColor='#74dfff';ctx.shadowBlur=16;ctx.lineWidth=4;
+   ctx.beginPath();ctx.arc(7,0,38,-1.35+attackProgress*.25,.25+attackProgress*.45);ctx.stroke();
+   ctx.strokeStyle='#f1ffff';ctx.lineWidth=1.5;ctx.beginPath();
+   ctx.arc(7,0,43,-1.25+attackProgress*.25,.15+attackProgress*.45);ctx.stroke();
+   ctx.restore();
+ }
+ // Destello breve al impulsarse.
+ if(dashing){ctx.globalAlpha=.35;ctx.fillStyle='#8deaff';ctx.beginPath();ctx.ellipse(-15,3,18,9,0,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
 function drawEnemy(e){if(!e.alive)return;ctx.fillStyle='#4c625e';ctx.beginPath();ctx.ellipse(e.x+e.w/2,e.y+17,16,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ed8ce';ctx.fillRect(e.x+8,e.y+11,4,3);ctx.fillRect(e.x+20,e.y+11,4,3);ctx.fillStyle='#17252a';ctx.fillRect(e.x+4,e.y+24,7,5);ctx.fillRect(e.x+23,e.y+24,7,5)}
 function draw(){bg();platforms.forEach(drawPlatform);ctx.fillStyle='#263a3b';ctx.fillRect(0,ground+4,W,5);enemies.forEach(drawEnemy);drawHero();
 ctx.fillStyle='#a5b4b2';ctx.font='12px Manrope';ctx.fillText('BOSQUE OLVIDADO',28,510);ctx.fillStyle='#70838b';ctx.font='10px Manrope';ctx.fillText('← EXPLORA · DERROTA A LAS CRIATURAS · ENCUENTRA EL CAMINO',28,526);
